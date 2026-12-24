@@ -1,0 +1,236 @@
+/* ==========================================================================
+   Logo marquee: framed plates, three layouts (flat · tilt · ring)
+   Sand & Gold palette (brown, gold, cream), Amiri + Cairo.
+   Everything is scoped under .mn-lm so it can sit inside any Elementor page.
+   ========================================================================== */
+
+.mn-lm {
+  --lm-gold: #B8860B;
+  --lm-gold-b: #E8C97A;
+  --lm-brown: #6B5240;
+  --lm-deep: #4A3826;
+  --lm-night: #33251A;
+  --lm-ink: #2A2018;
+  --lm-cream: #FAF5E5;
+  --lm-paper: #FFFCF5;
+  --lm-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --lm-w: 188px;           /* plate width */
+  --lm-h: 64px;            /* max logo height inside a plate */
+  --lm-gap: 22px;          /* space between plates */
+  --lm-dur: 60s;           /* one loop; the script recalculates it from data-speed */
+  --lm-r: 420px;           /* ring radius; the script recalculates it */
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(44px, 6vw, 76px) 0;
+  direction: rtl;
+  text-align: center;
+  font-family: 'Cairo', system-ui, sans-serif;
+}
+.mn-lm *, .mn-lm *::before, .mn-lm *::after { box-sizing: border-box; }
+
+/* Full-bleed: break out of the theme container */
+.mn-lm--bleed { width: 100vw; margin-inline: calc(50% - 50vw); }
+
+/* ---------- Themes ---------- */
+.mn-lm--dark {
+  background: linear-gradient(160deg, var(--lm-deep) 0%, var(--lm-night) 100%);
+  color: var(--lm-cream);
+}
+.mn-lm--light { background: var(--lm-cream); color: var(--lm-ink); }
+
+/* ---------- Heading ---------- */
+.mn-lm-head { max-width: 760px; margin: 0 auto clamp(24px, 3vw, 36px); padding: 0 20px; }
+.mn-lm-kicker {
+  display: inline-flex; align-items: center; gap: 10px;
+  margin: 0 0 10px; font-size: 0.85rem; font-weight: 600; letter-spacing: 0;
+  color: var(--lm-gold-b);
+}
+.mn-lm--light .mn-lm-kicker { color: var(--lm-gold); }
+.mn-lm-kicker::before, .mn-lm-kicker::after {
+  content: ""; width: 28px; height: 1px; background: currentColor; opacity: 0.7;
+}
+.mn-lm-title {
+  margin: 0; font-family: 'Amiri', serif; font-weight: 400; font-style: normal;
+  font-size: clamp(1.5rem, 3vw, 2.25rem); line-height: 1.35; letter-spacing: 0; color: inherit;
+}
+.mn-lm-sub { margin: 10px auto 0; max-width: 56ch; font-size: 0.95rem; line-height: 1.8; opacity: 0.8; }
+
+/* ---------- The band: an outer double gold rule frames the whole strip ---------- */
+.mn-lm-stage {
+  position: relative;
+  direction: ltr;          /* the track starts at the left edge; the travel direction comes from data-dir */
+  padding: 26px 0;
+  border-block: 1px solid rgba(232, 201, 122, 0.45);
+  box-shadow: inset 0 5px 0 -4px rgba(232, 201, 122, 0.28), inset 0 -5px 0 -4px rgba(232, 201, 122, 0.28);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);
+          mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);
+}
+.mn-lm--light .mn-lm-stage {
+  border-color: rgba(184, 134, 11, 0.4);
+  box-shadow: inset 0 5px 0 -4px rgba(184, 134, 11, 0.22), inset 0 -5px 0 -4px rgba(184, 134, 11, 0.22);
+}
+.mn-lm--plain .mn-lm-stage { border: 0; box-shadow: none; }
+
+/* ---------- Track and lists ---------- */
+.mn-lm-track { display: flex; width: max-content; direction: ltr; }
+.mn-lm-list { display: flex; margin: 0; padding: 0; list-style: none; }
+.mn-lm-item { flex: 0 0 auto; margin: 0 var(--lm-gap) 0 0; padding: 0; }
+.mn-lm-item > a { display: block; border-radius: 6px; text-decoration: none; }
+.mn-lm-item > a:focus-visible { outline: 2px solid var(--lm-gold-b); outline-offset: 4px; }
+
+/* Before the script runs (or if it never does): a calm centred wall, no motion */
+.mn-lm:not(.is-ready) .mn-lm-track,
+.mn-lm:not(.is-ready) .mn-lm-list { width: auto; flex-wrap: wrap; justify-content: center; row-gap: var(--lm-gap); }
+.mn-lm:not(.is-ready) .mn-lm-stage { -webkit-mask-image: none; mask-image: none; padding-inline: 20px; direction: rtl; }
+.mn-lm:not(.is-ready)[data-dir="ltr"] .mn-lm-stage { direction: ltr; }
+
+/* ---------- The plate (برواز): cream mat, gold rule, inner fillet, corner ticks ---------- */
+.mn-lm-plate {
+  position: relative;
+  display: grid; place-items: center;
+  width: var(--lm-w); height: calc(var(--lm-h) + 40px);
+  margin: 0; padding: 20px 24px;
+  background: linear-gradient(180deg, var(--lm-paper) 0%, #F5ECD7 100%);
+  border: 1px solid rgba(184, 134, 11, 0.6);
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 0 5px var(--lm-paper),
+    inset 0 0 0 6px rgba(184, 134, 11, 0.32),
+    0 12px 22px -16px rgba(20, 12, 6, 0.6);
+}
+.mn-lm-plate::before {
+  content: ""; position: absolute; inset: 10px; pointer-events: none;
+  --t: rgba(184, 134, 11, 0.75);
+  background:
+    linear-gradient(var(--t), var(--t)) top left / 9px 1px no-repeat,
+    linear-gradient(var(--t), var(--t)) top left / 1px 9px no-repeat,
+    linear-gradient(var(--t), var(--t)) top right / 9px 1px no-repeat,
+    linear-gradient(var(--t), var(--t)) top right / 1px 9px no-repeat,
+    linear-gradient(var(--t), var(--t)) bottom left / 9px 1px no-repeat,
+    linear-gradient(var(--t), var(--t)) bottom left / 1px 9px no-repeat,
+    linear-gradient(var(--t), var(--t)) bottom right / 9px 1px no-repeat,
+    linear-gradient(var(--t), var(--t)) bottom right / 1px 9px no-repeat;
+}
+.mn-lm--simple .mn-lm-plate { box-shadow: 0 12px 22px -16px rgba(20, 12, 6, 0.6); }
+.mn-lm--simple .mn-lm-plate::before { display: none; }
+
+.mn-lm-plate img {
+  display: block; width: auto; height: auto;
+  max-width: 100%; max-height: var(--lm-h);
+  object-fit: contain;
+  filter: grayscale(1) sepia(0.22) contrast(0.96);
+  opacity: 0.82;
+  transition: filter 0.35s var(--lm-ease), opacity 0.35s var(--lm-ease);
+}
+.mn-lm[data-tone="color"] .mn-lm-plate img { filter: none; opacity: 1; }
+.mn-lm-item:hover .mn-lm-plate img,
+.mn-lm-item:focus-within .mn-lm-plate img { filter: none; opacity: 1; }
+.mn-lm-caption {
+  position: absolute; inset-inline: 0; bottom: -1.7em;
+  font-size: 0.72rem; font-weight: 500; white-space: nowrap; opacity: 0.75;
+}
+
+/* ---------- Motion ---------- */
+@keyframes mn-lm-scroll { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+.mn-lm.is-ready .mn-lm-track { animation: mn-lm-scroll var(--lm-dur) linear infinite; will-change: transform; }
+/* Arabic pages: plates enter from the left and travel right (end of line → start) */
+.mn-lm.is-ready[data-dir="rtl"] .mn-lm-track { animation-direction: reverse; }
+
+/* Pause: hover, keyboard focus, the pause button, or when the strip is off screen */
+/* (doubled class so it outranks the layout rules that set the animation shorthand) */
+.mn-lm.mn-lm .mn-lm-stage:hover .mn-lm-track,
+.mn-lm.mn-lm .mn-lm-stage:focus-within .mn-lm-track,
+.mn-lm.mn-lm.is-paused .mn-lm-track,
+.mn-lm.mn-lm.is-offscreen .mn-lm-track { animation-play-state: paused; }
+
+/* ---------- Layout 2 · tilt: the band lies on a plane that recedes, plates get a gilded edge ---------- */
+.mn-lm--tilt .mn-lm-stage {
+  transform: perspective(1100px) rotateX(20deg);
+  transform-origin: 50% 100%;
+  padding-block: 30px 38px;
+}
+.mn-lm--tilt .mn-lm-plate {
+  box-shadow:
+    inset 0 0 0 5px var(--lm-paper),
+    inset 0 0 0 6px rgba(184, 134, 11, 0.32),
+    0 1px 0 #E3CB8F, 0 2px 0 #D9BE7E, 0 3px 0 #CDB06E, 0 4px 0 #C0A160, 0 5px 0 #B08F50, 0 6px 0 #9C7C42,
+    0 22px 26px -12px rgba(10, 6, 2, 0.55);
+}
+
+/* ---------- Layout 3 · ring: plates stand on a turning cylinder ---------- */
+.mn-lm--ring .mn-lm-stage {
+  height: calc(var(--lm-h) + 130px);
+  perspective: 1500px; perspective-origin: 50% 35%;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18%, #000 82%, transparent 100%);
+          mask-image: linear-gradient(90deg, transparent 0, #000 18%, #000 82%, transparent 100%);
+}
+@keyframes mn-lm-spin {
+  from { transform: translateZ(calc(var(--lm-r) * -1)) rotateY(0deg); }
+  to   { transform: translateZ(calc(var(--lm-r) * -1)) rotateY(-360deg); }
+}
+.mn-lm--ring.is-ready .mn-lm-track {
+  position: relative; display: block;
+  width: var(--lm-w); height: calc(var(--lm-h) + 40px); margin: 0 auto;
+  transform-style: preserve-3d;
+  animation: mn-lm-spin var(--lm-dur) linear infinite;
+}
+.mn-lm--ring.is-ready[data-dir="rtl"] .mn-lm-track { animation-direction: reverse; }
+.mn-lm--ring.is-ready .mn-lm-list { position: absolute; inset: 0; display: block; transform-style: preserve-3d; }
+.mn-lm--ring.is-ready .mn-lm-list[aria-hidden="true"],
+.mn-lm--ring.is-ready .mn-lm-fill { display: none; }
+.mn-lm--ring.is-ready .mn-lm-item {
+  position: absolute; inset: 0; margin: 0;
+  transform: rotateY(calc(var(--i) * 360deg / var(--n))) translateZ(var(--lm-r));
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+}
+.mn-lm--ring .mn-lm-plate { box-shadow:
+    inset 0 0 0 5px var(--lm-paper), inset 0 0 0 6px rgba(184, 134, 11, 0.32),
+    0 1px 0 #D9BE7E, 0 2px 0 #C0A160, 0 3px 0 #9C7C42, 0 26px 30px -16px rgba(10, 6, 2, 0.6); }
+
+/* Small screens: the ring becomes the flat strip (a cylinder needs width) */
+@media (max-width: 720px) {
+  .mn-lm { --lm-w: 150px; --lm-h: 52px; --lm-gap: 16px; }
+  .mn-lm--ring .mn-lm-stage { height: auto; perspective: none; }
+  .mn-lm--ring.is-ready .mn-lm-track { display: flex; width: max-content; height: auto; margin: 0; transform-style: flat; animation-name: mn-lm-scroll; }
+  .mn-lm--ring.is-ready .mn-lm-list { position: static; display: flex; }
+  .mn-lm--ring.is-ready .mn-lm-list[aria-hidden="true"] { display: flex; }
+  .mn-lm--ring.is-ready .mn-lm-fill { display: block; }
+  .mn-lm--ring.is-ready .mn-lm-item { position: static; transform: none; margin: 0 var(--lm-gap) 0 0; }
+  .mn-lm--tilt .mn-lm-stage { transform: perspective(900px) rotateX(14deg); }
+}
+
+/* ---------- Pause button (required for motion that lasts more than 5 seconds) ---------- */
+.mn-lm-toggle {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin-top: 22px; padding: 6px 14px;
+  font: 500 0.8rem/1.4 'Cairo', system-ui, sans-serif; letter-spacing: 0;
+  color: inherit; background: transparent;
+  border: 1px solid rgba(232, 201, 122, 0.4); border-radius: 999px;
+  cursor: pointer; opacity: 0.8;
+  transition: opacity 0.2s var(--lm-ease), border-color 0.2s var(--lm-ease);
+}
+.mn-lm--light .mn-lm-toggle { border-color: rgba(184, 134, 11, 0.4); }
+.mn-lm-toggle:hover { opacity: 1; border-color: var(--lm-gold-b); }
+.mn-lm-toggle:focus-visible { outline: 2px solid var(--lm-gold-b); outline-offset: 3px; }
+.mn-lm-toggle::before {
+  content: ""; width: 9px; height: 10px;
+  border-inline: 3px solid currentColor;        /* pause icon */
+}
+.mn-lm.is-paused .mn-lm-toggle::before {
+  width: 0; height: 0; border-inline: 0;
+  border-block: 5px solid transparent; border-left: 8px solid currentColor; /* play icon */
+}
+.mn-lm:not(.is-ready) .mn-lm-toggle { display: none; }
+
+/* ---------- Reduced motion: a still, centred wall ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .mn-lm .mn-lm-track { animation: none !important; transform: none !important; width: auto !important; height: auto !important; display: flex !important; flex-wrap: wrap; justify-content: center; row-gap: var(--lm-gap); margin: 0 !important; }
+  .mn-lm .mn-lm-list { position: static !important; display: flex !important; flex-wrap: wrap; justify-content: center; row-gap: var(--lm-gap); }
+  .mn-lm .mn-lm-list[aria-hidden="true"] { display: none !important; }
+  .mn-lm .mn-lm-item { position: static !important; transform: none !important; }
+  .mn-lm .mn-lm-stage { transform: none !important; height: auto !important; -webkit-mask-image: none; mask-image: none; padding-inline: 20px; direction: rtl; }
+  .mn-lm[data-dir="ltr"] .mn-lm-stage { direction: ltr; }
+  .mn-lm .mn-lm-toggle { display: none; }
+  .mn-lm-plate img { transition: none; }
+}
